@@ -212,6 +212,34 @@ to multiple channels, partitioned messaging prevents blocks from being dissemina
 to peers that are not in the channel by applying message routing policies based
 on a peers' channel subscriptions.
 
+Alive membership and large networks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In a large network, how quickly peers learn about alive membership depends on
+the network topology, the number of peers selected for propagation, and the
+pull cadence configured by ``pullInterval``. Gossip does not require every
+peer to connect directly to every other peer, but a topology with insufficient
+connectivity can delay membership convergence.
+
+Every organization should provide anchor peers in the channel configuration
+and should configure a reachable ``externalEndpoint`` for each peer that must
+be known outside its organization. Anchor peers provide the initial
+cross-organization bootstrap, while external endpoints allow other
+organizations to discover those peers. See the anchor peer and endpoint
+guidance above when network connectivity is restricted by firewalls or other
+topology constraints.
+
+If membership convergence is too slow, consider increasing
+``propagatePeerNum`` and ``pullPeerNum`` together, based on measured
+convergence and available network and peer resources. Larger values can
+improve convergence and resilience, but also increase network traffic and
+connection load; there is no universal numeric setting for every topology.
+
+Increasing ``aliveExpirationTimeout`` can tolerate longer message delays, but
+it also delays detection of a peer that has actually failed. Tune it with the
+alive message interval and observed network behavior rather than using it as a
+substitute for adequate connectivity.
+
 .. note:: 1. Security of point-to-point messages are handled by the peer TLS layer, and do
           not require signatures. Peers are authenticated by their certificates,
           which are assigned by a CA. Although TLS certs are also used, it is

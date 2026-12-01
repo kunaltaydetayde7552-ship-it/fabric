@@ -136,12 +136,14 @@ peer:
     maxPropagationBurstSize: 10
     # Number of times a message is pushed to remote peers
     propagateIterations: 1
-    # Number of peers selected to push messages to
+    # Number of peers selected to push messages to. Higher values can improve
+    # convergence but increase network traffic and connection load.
     propagatePeerNum: 3
     # Determines frequency of pull phases(unit: second)
     # Must be greater than digestWaitTime + responseWaitTime
     pullInterval: 4s
-    # Number of peers to pull from
+    # Number of peers to pull from. Tune with propagatePeerNum for convergence
+    # in large networks; higher values increase network traffic and load.
     pullPeerNum: 3
     # Determines frequency of pulling state info messages from peers(unit: second)
     requestStateInfoInterval: 4s
@@ -193,7 +195,8 @@ peer:
     responseWaitTime: 2s
     # Alive check interval(unit: second)
     aliveTimeInterval: 5s
-    # Alive expiration timeout(unit: second)
+    # Alive expiration timeout(unit: second). Increasing it delays detection
+    # of peers that have actually failed.
     aliveExpirationTimeout: 25s
     # Reconnect interval(unit: second)
     reconnectInterval: 25s
