@@ -212,6 +212,18 @@ to multiple channels, partitioned messaging prevents blocks from being dissemina
 to peers that are not in the channel by applying message routing policies based
 on a peers' channel subscriptions.
 
+.. note:: 1. Security of point-to-point messages are handled by the peer TLS layer, and do
+          not require signatures. Peers are authenticated by their certificates,
+          which are assigned by a CA. Although TLS certs are also used, it is
+          the peer certificates that are authenticated in the gossip layer. Ledger blocks
+          are signed by the ordering service, and then delivered to the leader peers on a channel.
+
+          2. Authentication is governed by the membership service provider for the
+          peer. When the peer connects to the channel for the first time, the
+          TLS session binds with the membership identity. This essentially
+          authenticates each peer to the connecting peer, with respect to
+          membership in the network and channel.
+
 Alive membership and large networks
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -239,25 +251,13 @@ are not forwarded onward.
 
 Anchor peers and ``externalEndpoint`` make peers visible across
 organizations, as described above. A peer with no external endpoint is not
-known to other organizations.
+accessible outside of its organization.
 
 ``propagatePeerNum`` also limits other gossip pushes, and ``pullPeerNum``
 also limits other gossip pulls. Raising either value sends more messages
 and increases network traffic. Raising ``aliveExpirationTimeout`` allows a
 longer gap between accepted alive messages and delays detection of a peer
 that has stopped. Measure a deployment before changing these values.
-
-.. note:: 1. Security of point-to-point messages are handled by the peer TLS layer, and do
-          not require signatures. Peers are authenticated by their certificates,
-          which are assigned by a CA. Although TLS certs are also used, it is
-          the peer certificates that are authenticated in the gossip layer. Ledger blocks
-          are signed by the ordering service, and then delivered to the leader peers on a channel.
-
-          2. Authentication is governed by the membership service provider for the
-          peer. When the peer connects to the channel for the first time, the
-          TLS session binds with the membership identity. This essentially
-          authenticates each peer to the connecting peer, with respect to
-          membership in the network and channel.
 
 .. Licensed under Creative Commons Attribution 4.0 International License
    https://creativecommons.org/licenses/by/4.0/
