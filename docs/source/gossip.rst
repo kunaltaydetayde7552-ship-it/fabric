@@ -212,6 +212,41 @@ to multiple channels, partitioned messaging prevents blocks from being dissemina
 to peers that are not in the channel by applying message routing policies based
 on a peers' channel subscriptions.
 
+Alive membership and large networks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Each peer builds an alive message every ``aliveTimeInterval`` and gossip
+pushes it to ``propagatePeerNum`` peers selected from the current
+membership. Peers in the origin organization may select forwarding targets
+in any organization. A peer that receives an alive message from another
+organization forwards it only to peers in its own organization and in the
+origin organization, and skips peers that have no external endpoint. With
+many organizations and few peers in each organization, a peer can reach
+``aliveExpirationTimeout`` without having accepted a newer alive message
+from a peer in another organization.
+
+Discovery marks that member dead once the time since it last accepted a
+newer alive message exceeds ``aliveExpirationTimeout``, and closes the
+connection to the member. A newer alive message returns the member to the
+alive set.
+
+Membership pull runs every ``pullInterval`` and contacts ``pullPeerNum``
+alive peers. The request carries the requester's own alive message. The
+response discloses alive messages of the responding organization and the
+requesting organization only. A newer alive message in that exchange
+updates the recipient's membership. Alive messages taken from the response
+are not forwarded onward.
+
+Anchor peers and ``externalEndpoint`` make peers visible across
+organizations, as described above. A peer with no external endpoint is not
+known to other organizations.
+
+``propagatePeerNum`` also limits other gossip pushes, and ``pullPeerNum``
+also limits other gossip pulls. Raising either value sends more messages
+and increases network traffic. Raising ``aliveExpirationTimeout`` allows a
+longer gap between accepted alive messages and delays detection of a peer
+that has stopped. Measure a deployment before changing these values.
+
 .. note:: 1. Security of point-to-point messages are handled by the peer TLS layer, and do
           not require signatures. Peers are authenticated by their certificates,
           which are assigned by a CA. Although TLS certs are also used, it is
